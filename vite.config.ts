@@ -1,9 +1,9 @@
 import { parse, resolve } from 'path';
-import { defineConfig, UserConfigExport } from 'vite';
+import { defineConfig } from 'vite';
 import { combineRules } from './plugins/combineRules';
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   root: 'src',
   publicDir: 'src/static',
   build: {
@@ -26,6 +26,6 @@ export default defineConfig({
     }
   },
   plugins: [
-    process.env.NODE_ENV === 'production' ? combineRules() : null
+    mode === 'production' ? combineRules() : null
   ]
-} as UserConfigExport);
+}));

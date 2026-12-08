@@ -1,24 +1,26 @@
-import { snackbar, snackbarCode } from "../constants";
 import webResponseList from "../dom/webResponseList";
+import showMessage from "../utils/showMessage";
 
 export default function onMessages(request: any, _: any, sendResponse: any) {
   sendResponse('');
 
   const { message, details, rules } = request;
 
-  if (message) {
-    snackbar.classList.remove('d-none')
-    snackbarCode.innerText = message?.replace(':webResponseErrorDetails', '');
+  if (message && message !== 'request:completed') {
+    showMessage(message?.replace(':webResponseErrorDetails', ''), 'info');
   }
 
   if (details) {
-    webResponseList(details)
+    if (message === 'request:completed') {
+      webResponseList(details, document.getElementById('list-webResponse-success')!);
+    } else {
+      webResponseList(details);
+    }
     return true;
   }
 
   if (rules) {
-    snackbar.classList.remove('d-none');
-    snackbarCode.innerText = JSON.stringify(rules, null, 2);
+    showMessage(JSON.stringify(rules, null, 2), 'info');
     return true;
   }
 }

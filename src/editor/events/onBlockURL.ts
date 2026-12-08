@@ -1,17 +1,27 @@
-import { snackbar, snackbarCode } from "../constants";
+import showMessage from "../utils/showMessage";
 
 export default function onBlockURL(e: any) {
   e.preventDefault();
   try {
-    const url = e.target.elements[0].value.replace(/http(s)?:\/\//g, '');
+    const url = e.target.elements[0].value.trim();
     const ruleActionType = e.target.elements[1].value;
 
-    if (window.confirm(`'Do you really want to ${ruleActionType} ?  ${url}`)) {
-      chrome.runtime.sendMessage({ message: 'block:url', url, ruleActionType });
-      e.target.reset();
+    const action = ruleActionType === 'BLOCK' ? 'Block' : 'Allow';
+    if (window.confirm(`${action} requests matching this URL?\n\n${url}\n\nThis rule will take effect immediately.`)) {
+      chrome.runtime.sendMessage({ message: 'block:url', url, ruleActionType }, response => {
+        if (chrome.runtime.lastError) {
+          showMessage(chrome.runtime.lastError.message || 'The background worker did not respond.', 'error');
+          return;
+        }
+        if (response?.error) {
+          showMessage(response.error, 'error');
+        } else {
+          showMessage(response?.message || 'Rule request completed.', 'success');
+        }
+        if (!response?.error) e.target.reset();
+      });
     }
   } catch (error) {
-    snackbar.classList.remove('d-none')
-    snackbarCode.innerText = error.message;
+    showMessage(error instanceof Error ? error.message : String(error), 'error');
   }
 }

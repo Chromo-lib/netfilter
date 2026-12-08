@@ -1,6 +1,6 @@
 {
   "name": "NetFilter",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "manifest_version": 3,
   "description": "Netfilter - An efficient blocker for ads, trackers, coin miners, popups, annoying anti-blockers, malware sites, etc.",
   "icons": {
@@ -19,10 +19,11 @@
   ],
   "permissions": [
     "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
     "webRequest",
     "activeTab",
     "tabs",
-    "alarms"
+    "storage"
   ],
   "background": {
     "service_worker": "background.js"

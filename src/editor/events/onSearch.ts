@@ -3,20 +3,34 @@ import getWebResponseDetailsData from "../utils/getWebResponseDetailsData";
 
 const parentEL = document.getElementById('list-webResponse-filter')!;
 
-export default function onSearch(e: any) {
-  e.preventDefault();
-  const url = e.target.elements[0].value;
-  const errname = e.target.elements[1].value;
-  if (url.length < 1 && errname === 'ALL') { parentEL.classList.add('d-none'); return; }
+export default function onSearch(e: Event) {
+  if (e.type === 'submit') e.preventDefault();
 
-  let data = getWebResponseDetailsData();
+  const form = e.currentTarget as HTMLFormElement;
+  const url = (form.elements.namedItem('url') as HTMLInputElement).value.trim().toLowerCase();
+  const errname = (form.elements.namedItem('errname') as HTMLSelectElement).value;
+  const isErrorTab = document.getElementById('tab-errors')?.getAttribute('aria-selected') === 'true';
+  const activeList = document.getElementById(isErrorTab ? 'list-webResponse' : 'list-webResponse-success') as HTMLElement;
+  if (!url && (!isErrorTab || errname === 'ALL')) {
+    parentEL.replaceChildren();
+    parentEL.classList.add('d-none');
+    return;
+  }
 
-  parentEL.classList.remove('d-none')
+  const errorFilter = !isErrorTab || errname === 'ALL' ? '' : errname.toLowerCase();
+  let data = getWebResponseDetailsData(activeList);
+  parentEL.classList.remove('d-none');
   parentEL.innerHTML = '';
 
-  if (errname !== 'ALL') data = data.filter(v => v.error.includes(errname));
+  if (errorFilter) data = data.filter(v => 'error' in v && (v.error || '').toLowerCase().includes(errorFilter));
 
-  data.filter(v => v.url.includes(url)).forEach(d => {
-    webResponseList(d, parentEL);
-  });
+  const results = data.filter(details => details.url.toLowerCase().includes(url));
+  results.forEach(details => webResponseList(details, parentEL));
+
+  if (!results.length) {
+    const emptyState = document.createElement('li');
+    emptyState.className = 'empty-state';
+    emptyState.textContent = 'No requests match these filters.';
+    parentEL.append(emptyState);
+  }
 }

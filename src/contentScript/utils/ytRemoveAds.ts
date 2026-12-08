@@ -1,7 +1,7 @@
 import { getAttr, getEL, hideEL, invokeClick } from "./dom";
 
-let videoObserver = null;
-let videoEL = null;
+let videoObserver: MutationObserver | null = null;
+let videoEL: HTMLVideoElement | null = null;
 
 function doProcess() {
   invokeClick('.ytp-ad-skip-button');
@@ -24,15 +24,16 @@ export default function ytRemoveAds() {
 
     if (videoObserver) videoObserver.disconnect();
 
-    videoEL = getEL('.video-stream.html5-main-video');
+    const video = getEL<HTMLVideoElement>('.video-stream.html5-main-video');
     const progress = getEL('yt-page-navigation-progress');
     const isP = +getAttr(progress, 'aria-valuenow') >= 90 || +getAttr(progress, 'aria-valuemax') >= 90;
 
-    if (videoEL && isP) {
+    if (video && isP) {
+      videoEL = video;
       doProcess();
       clearInterval(id);
       videoObserver = new MutationObserver(doProcess);
-      videoObserver.observe(videoEL, { attributes: true, attributeFilter: ['src'] });
+      videoObserver.observe(video, { attributes: true, attributeFilter: ['src'] });
     }
   }, 200)
 }

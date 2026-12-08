@@ -1,4 +1,5 @@
-import { preRules, snackbar, snackbarCode } from "../constants";
+import { preRules } from "../constants";
+import showMessage from "../utils/showMessage";
 
 export default function onAddRules(e: any) {
   e.preventDefault();
@@ -10,10 +11,19 @@ export default function onAddRules(e: any) {
         message: action + ':rules',
         ruleType,
         rules: JSON.parse(preRules.innerText)
+      }, response => {
+        if (chrome.runtime.lastError) {
+          showMessage(chrome.runtime.lastError.message || 'The background worker did not respond.', 'error');
+          return;
+        }
+        if (response?.error) {
+          showMessage(response.error, 'error');
+        } else {
+          showMessage(response?.message || 'Rule request completed.', 'success');
+        }
       });
     }
   } catch (error) {
-    snackbar.classList.remove('d-none')
-    snackbarCode.innerText = error.message;
+    showMessage(error instanceof Error ? error.message : String(error), 'error');
   }
 }

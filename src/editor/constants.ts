@@ -1,10 +1,10 @@
 export const webResponseAction = document.getElementById('webResponse-action')!;
 
-export const formSearch = document.getElementById('form-search')!;
-export const formAddRules = document.getElementById('form-add-rules')!;
-export const formBlockAllowDomain = document.getElementById('form-block-allow')!;
-export const formGetRules = document.getElementById('form-get-rules')!;
-export const formSettings = document.getElementById('form-settings')!;
+export const formSearch = document.querySelector<HTMLFormElement>('#form-search')!;
+export const formAddRules = document.querySelector<HTMLFormElement>('#form-add-rules')!;
+export const formBlockAllowDomain = document.querySelector<HTMLFormElement>('#form-block-allow')!;
+export const formGetRules = document.querySelector<HTMLFormElement>('#form-get-rules')!;
+export const formSettings = document.querySelector<HTMLFormElement>('#form-settings')!;
 
 export const preRules = document.getElementById('text-rules')!;
 

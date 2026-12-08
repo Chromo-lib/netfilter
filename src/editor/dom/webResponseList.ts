@@ -1,36 +1,113 @@
 import { listWebResponseEL, logInfoEl } from "../constants";
 
-export default function webResponseList(details: chrome.webRequest.WebResponseErrorDetails, parentEL = listWebResponseEL) {
-  if (!details || !details.url) return;
+type WebResponseDetails = chrome.webRequest.OnErrorOccurredDetails | chrome.webRequest.OnCompletedDetails;
 
-  const time = new Date(details.timeStamp).toISOString().slice(0, 19);
+function statusClass(error: string) {
+  const normalized = error.toLowerCase();
+  if (normalized.includes('blocked')) return 'status-blocked';
+  if (normalized.includes('aborted') || normalized.includes('cancelled')) return 'status-aborted';
+  if (/connection|network|internet|timed_out|dns|unreachable/.test(normalized)) return 'status-network';
+  return 'status-error';
+}
 
-  parentEL.innerHTML += `<li class="border-top fadein">
+function addMetadata(parent: HTMLElement, value: string) {
+  const element = document.createElement('small');
+  element.textContent = value;
+  parent.append(element);
+}
 
-      <textarea name="details" hidden rows="4" cols="5">${JSON.stringify(details)}</textarea>
+export default function webResponseList(
+  details: WebResponseDetails,
+  container: ParentNode = listWebResponseEL
+) {
+  if (!details?.url) return;
+  const parentEL = container instanceof HTMLElement ? container : listWebResponseEL;
+  if (parentEL.id !== 'list-webResponse-filter' && details.requestId) {
+    const alreadyRendered = [...parentEL.querySelectorAll<HTMLElement>('[data-request-id]')]
+      .some(row => row.dataset.requestId === details.requestId);
+    if (alreadyRendered) return;
+  }
 
-      <div class="d-flex align-center mb-1">
-        <span class="${'tag ' + details.type}">${details.type}</span>
-        <span class="m-0 ml-1 bold truncate">${details.url}</span>
-      </div>
-      <div class="d-flex justify-between align-center">
-        <div class="d-flex gap-3">
-          <small>${details.initiator}</small>
-          <small>${details.method}</small>
-          <small>${details.ip || ''}</small>
-          <small>${time}</small>
-        </div>
-        <small>${details.error}</small>
-      </div>
-    </li>`;
+  const error = 'error' in details && details.error ? details.error : '';
+  const statusText = error || ('statusCode' in details ? `${details.statusCode} ${details.statusLine}` : 'Unknown error');
+  const time = new Date(details.timeStamp);
+  parentEL.querySelector('.empty-state')?.remove();
+  const row = document.createElement('li');
+  row.className = 'request-entry border-top fadein';
+  if (details.requestId) row.dataset.requestId = details.requestId;
 
-    logInfoEl.innerHTML = `<div>
-      <small class="tag">${parentEL.children.length}°items</small>
-      <small class="tag">${new Date().toDateString()}</small>
-      <small class="tag">${new Date().toLocaleTimeString()}</small>
-    </div>
-    
-    <div>
-      <small>Netfilter ${chrome.runtime.getManifest().version}</small>
-    </div>`;
+  const serializedDetails = document.createElement('textarea');
+  serializedDetails.name = 'details';
+  serializedDetails.hidden = true;
+  serializedDetails.value = JSON.stringify(details);
+  row.append(serializedDetails);
+
+  const heading = document.createElement('div');
+  heading.className = 'request-heading';
+
+  const type = document.createElement('span');
+  type.className = 'tag';
+  if (details.type) type.classList.add(details.type.toLowerCase());
+  type.textContent = details.type || 'other';
+
+  const url = document.createElement('span');
+  url.className = 'request-url truncate';
+  url.textContent = details.url;
+  url.title = details.url;
+
+  heading.append(type, url);
+
+  const metadata = document.createElement('div');
+  metadata.className = 'request-meta';
+
+  const metadataGroup = document.createElement('div');
+  metadataGroup.className = 'request-meta-group';
+  if (details.initiator) addMetadata(metadataGroup, details.initiator);
+  if (details.method) addMetadata(metadataGroup, details.method);
+  if (details.ip) addMetadata(metadataGroup, details.ip);
+  addMetadata(metadataGroup, Number.isNaN(time.getTime()) ? 'Unknown time' : time.toLocaleString());
+
+  const status = document.createElement('span');
+  status.className = `status-badge request-error ${error ? statusClass(error) : 'status-success'}`;
+  status.textContent = statusText;
+  status.title = statusText;
+
+  metadata.append(metadataGroup, status);
+  if (!('error' in details)) {
+    const blockButton = document.createElement('button');
+    blockButton.type = 'button';
+    blockButton.className = 'request-block-action';
+    blockButton.dataset.logAction = 'block';
+    blockButton.dataset.url = details.url;
+    blockButton.textContent = 'Block URL';
+    blockButton.title = 'Load this URL into the Block/Allow form';
+    metadata.append(blockButton);
+  }
+
+  row.append(heading, metadata);
+  parentEL.append(row);
+
+  if (parentEL === listWebResponseEL) {
+    const count = listWebResponseEL.querySelectorAll('.request-entry').length;
+    const summary = document.createElement('span');
+    summary.className = 'log-summary';
+    addMetadata(summary, `${count} ${count === 1 ? 'error' : 'errors'} captured`);
+    addMetadata(summary, `Updated ${new Date().toLocaleTimeString()}`);
+
+    const version = document.createElement('small');
+    version.textContent = `NetFilter ${chrome.runtime.getManifest().version}`;
+
+    logInfoEl.replaceChildren(summary, version);
+  } else if (parentEL.id === 'list-webResponse-success') {
+    const count = parentEL.querySelectorAll('.request-entry').length;
+    const summary = document.createElement('span');
+    summary.className = 'log-summary';
+    addMetadata(summary, `${count} ${count === 1 ? 'completed request' : 'completed requests'} captured`);
+    addMetadata(summary, `Updated ${new Date().toLocaleTimeString()}`);
+
+    const version = document.createElement('small');
+    version.textContent = `NetFilter ${chrome.runtime.getManifest().version}`;
+
+    logInfoEl.replaceChildren(summary, version);
+  }
 }

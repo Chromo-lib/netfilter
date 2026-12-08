@@ -19,9 +19,9 @@
     <main>
       <header class="bg-dark d-flex justify-between align-center">
         <form class="w-100 d-flex border-right" id="form-search">
-          <input class="w-100" type="search" name="url" id="url" placeholder="google.com">
-          <select name="errname" id="errname">
-            <option value="ALL">ALL</option>
+          <input class="w-100" type="search" name="url" id="search-url" placeholder="Filter by URL" aria-label="Filter requests by URL">
+          <select name="errname" id="errname" aria-label="Filter by error status">
+            <option value="ALL">All errors</option>
             <option value="net::ERR_BLOCKED_BY_CLIENT">ERR_BLOCKED_BY_CLIENT</option>
             <option value="net::ERR_ABORTED">ERR_ABORTED</option>
             <option value="net::ERR_FAILED">ERR_FAILED</option>
@@ -30,19 +30,32 @@
             <option value="net::ERR_CONNECTION_REFUSED">ERR_CONNECTION_REFUSED</option>
             <option value="net::ERR_INTERNET_DISCONNECTED">ERR_INTERNET_DISCONNECTED</option>
             <option value="net::ERR_INCOMPLETE_CHUNKED_ENCODING">ERR_INCOMPLETE_CHUNKED_ENCODING</option>
+            <option value="net::ERR_NAME_NOT_RESOLVED">ERR_NAME_NOT_RESOLVED</option>
+            <option value="net::ERR_CONNECTION_RESET">ERR_CONNECTION_RESET</option>
+            <option value="net::ERR_TIMED_OUT">ERR_TIMED_OUT</option>
           </select>
-          <button type="submit"><img src="svg/search.svg" alt="search"></button>
+          <button type="submit" aria-label="Search requests"><img src="svg/search.svg" alt=""></button>
         </form>
         <div class="d-flex" id="webResponse-action">
-          <button title="Copy" data-id="copy"><img src="svg/copy.svg" alt="copy"></button>
-          <button title="Download" data-id="download"><img src="svg/download.svg" alt="download"></button>
-          <button title="Clear" data-id="clear"><img src="svg/trash.svg" alt="trash"></button>
-          <button title="Settings" data-id="settings"><img data-icon="settings" src="svg/cog.svg" alt="cog"></button>
+          <button type="button" title="Copy logs" aria-label="Copy logs" data-id="copy"><img src="svg/copy.svg" alt=""></button>
+          <button type="button" title="Download logs" aria-label="Download logs" data-id="download"><img src="svg/download.svg" alt=""></button>
+          <button type="button" title="Clear logs" aria-label="Clear logs" data-id="clear"><img src="svg/trash.svg" alt=""></button>
+          <button type="button" title="Settings" aria-label="Settings" data-id="settings"><img src="svg/cog.svg" alt=""></button>
         </div>
       </header>
 
+      <nav class="log-tabs" role="tablist" aria-label="Request logs">
+        <button class="log-tab is-active" id="tab-errors" type="button" role="tab" aria-selected="true" aria-controls="list-webResponse" data-log-tab="errors">Errors</button>
+        <button class="log-tab" id="tab-success" type="button" role="tab" aria-selected="false" aria-controls="list-webResponse-success" data-log-tab="success">Successful</button>
+      </nav>
+
       <div class="list-webResponse d-flex">
-        <ul class="w-100 list" id="list-webResponse"></ul>
+        <ul class="w-100 list" id="list-webResponse" role="tabpanel" aria-labelledby="tab-errors">
+          <li class="empty-state">Request errors will appear here while this editor is open.</li>
+        </ul>
+        <ul class="w-100 list d-none" id="list-webResponse-success" role="tabpanel" aria-labelledby="tab-success">
+          <li class="empty-state">Completed requests will appear here while this editor is open.</li>
+        </ul>
         <ul class="w-100 list border-left d-none bg-black" id="list-webResponse-filter"></ul>
       </div>
 
@@ -57,21 +70,21 @@
           <option value="getMatchedRules">Matched Rules</option>
           <option value="getEnabledRulesets">Enabled Rulesets</option>
         </select>
-        <button type="submit">get</button>
+        <button type="submit">Get</button>
       </form>
 
       <hr>
 
       <form id="form-block-allow">
-        <label for="url">Block/Allow domain or URL</label>
-        <input class="w-100 mb-1 mt-1" type="text" name="url" id="url" placeholder="google.com" required>
+        <label for="rule-url">Block/Allow domain or URL</label>
+        <input class="w-100 mb-1 mt-1" type="text" name="url" id="rule-url" placeholder="example.com" autocomplete="url" required>
 
         <div class="d-flex gap-1">
           <select class="w-100" name="ruleActionType" id="ruleActionType">
             <option value="BLOCK">BLOCK</option>
             <option value="ALLOW">ALLOW</option>
           </select>
-          <button type="submit">submit</button>
+          <button type="submit">Submit</button>
         </div>
       </form>
 
@@ -79,7 +92,7 @@
 
       <form id="form-add-rules">
         <label for="text-rules">Rules</label>
-        <pre id="text-rules" contenteditable="true"></pre>
+        <pre id="text-rules" contenteditable="true" role="textbox" aria-label="Rules JSON" aria-multiline="true" spellcheck="false"></pre>
 
         <div class="d-flex mb-1 mt-1 gap-1">
           <div class="w-100">
@@ -100,26 +113,28 @@
         </div>
 
         <div class="d-flex gap-1">
-          <button class="w-100" type="submit">submit</button>
-          <button class="w-100" type="reset">reset</button>
+          <button class="w-100" type="submit">Submit</button>
+          <button class="w-100" type="reset">Reset</button>
         </div>
       </form>
 
-      <pre id="snackbar" class="bg-black d-flex br7 d-none">
+      <div id="snackbar" class="d-none" role="status" aria-live="polite" aria-atomic="true">
         <code class="border-right"></code>
-        <button>x</button>
-      </pre>
+        <button type="button" aria-label="Dismiss notification">×</button>
+      </div>
 
     </aside>
 
     <div class="modal-settings bg-black br bordered fadeIn d-none">
-      <h3 class="d-flex align-center p-1 border-bottom m-0 mb-1"><img class="mr-1" src="svg/cog.svg" alt="cog">Settings
+      <h3 class="d-flex align-center justify-between p-1 border-bottom m-0 mb-1">
+        <span class="d-flex align-center"><img class="mr-1" src="svg/cog.svg" alt="">Settings</span>
+        <button type="button" class="icon-button" id="close-settings" data-id="close-settings" aria-label="Close settings">×</button>
       </h3>
 
       <form class="p-1" id="form-settings">
         <div class="mb-1">
           <label for="fontSize">Font size (px)</label>
-          <input class="w-100 mt-1" type="number" name="fontSize" value="14" id="fontSize">
+          <input class="w-100 mt-1" type="number" name="fontSize" value="14" min="11" max="24" step="1" id="fontSize">
         </div>
 
         <div class="mb-1">
@@ -130,7 +145,7 @@
           </select>
         </div>
 
-        <button class="mt-1 bg-dark" type="submit">save</button>
+        <button class="mt-1 w-100" type="submit">Save</button>
       </form>
     </div>
 

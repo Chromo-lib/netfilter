@@ -1,8 +1,7 @@
-export function getEL(cls: string) { return document.querySelector<HTMLElement>(cls); }
+export function getEL<T extends Element = HTMLElement>(selector: string) { return document.querySelector<T>(selector); }
 
-export function getAttr(el: HTMLElement, attr: string): string { 
-  if(el) return el.getAttribute(attr); 
-  return '0';
+export function getAttr(el: Element | null, attr: string): string {
+  return el?.getAttribute(attr) ?? '0';
 }
 
 export function hideEL(cls: string) {
