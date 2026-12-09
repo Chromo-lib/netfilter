@@ -9,6 +9,7 @@ import onSnackbar from './events/onSnackbar';
 import onWebResponseAction from './events/onWebResponseAction';
 import onSettings from './events/onSettings';
 import settings from './utils/settings';
+import { readSettings } from './utils/settings';
 import webResponseList from './dom/webResponseList';
 import showMessage from './utils/showMessage';
 
@@ -76,9 +77,13 @@ window.addEventListener('DOMContentLoaded', () => {
     errorList.classList.toggle('d-none', !showErrors);
     successList.classList.toggle('d-none', showErrors);
     errorFilter.disabled = !showErrors;
-    formSearch.reset();
-    filteredList.replaceChildren();
-    filteredList.classList.add('d-none');
+    if (readSettings().autoClearFilters) {
+      formSearch.reset();
+      filteredList.replaceChildren();
+      filteredList.classList.add('d-none');
+    } else {
+      formSearch.dispatchEvent(new Event('change', { bubbles: true }));
+    }
   }));
   errorFilter.disabled = false;
   document.getElementById('close-settings')!.addEventListener('click', onWebResponseAction);

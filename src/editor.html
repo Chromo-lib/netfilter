@@ -20,6 +20,23 @@
       <header class="bg-dark d-flex justify-between align-center">
         <form class="w-100 d-flex border-right" id="form-search">
           <input class="w-100" type="search" name="url" id="search-url" placeholder="Filter by URL" aria-label="Filter requests by URL">
+          <select name="tag" id="tag-filter" aria-label="Filter by resource tag">
+            <option value="ALL">All tags</option>
+            <option value="main_frame">main_frame</option>
+            <option value="sub_frame">sub_frame</option>
+            <option value="stylesheet">stylesheet</option>
+            <option value="script">script</option>
+            <option value="image">image</option>
+            <option value="font">font</option>
+            <option value="object">object</option>
+            <option value="xmlhttprequest">xmlhttprequest</option>
+            <option value="ping">ping</option>
+            <option value="csp_report">csp_report</option>
+            <option value="media">media</option>
+            <option value="websocket">websocket</option>
+            <option value="webtransport">webtransport</option>
+            <option value="other">other</option>
+          </select>
           <select name="errname" id="errname" aria-label="Filter by error status">
             <option value="ALL">All errors</option>
             <option value="net::ERR_BLOCKED_BY_CLIENT">ERR_BLOCKED_BY_CLIENT</option>
@@ -142,6 +159,26 @@
           <select class="w-100 mt-1" name="theme" id="theme">
             <option value="dark" selected>dark</option>
             <option value="light">light</option>
+          </select>
+        </div>
+
+        <div class="settings-checks mb-1">
+          <label><input type="checkbox" name="compactMode" id="compactMode"> Compact request rows</label>
+          <label><input type="checkbox" name="showTimestamp" id="showTimestamp"> Show timestamps</label>
+          <label><input type="checkbox" name="showRequestMethod" id="showRequestMethod"> Show request methods</label>
+          <label><input type="checkbox" name="showInitiator" id="showInitiator"> Show initiators</label>
+          <label><input type="checkbox" name="showIp" id="showIp"> Show IP addresses</label>
+          <label><input type="checkbox" name="autoClearFilters" id="autoClearFilters"> Clear filters when switching tabs</label>
+        </div>
+
+        <div class="mb-1">
+          <label for="preserveLogLimit">Visible log limit</label>
+          <select class="w-100 mt-1" name="preserveLogLimit" id="preserveLogLimit">
+            <option value="100">100 requests</option>
+            <option value="250">250 requests</option>
+            <option value="500" selected>500 requests</option>
+            <option value="1000">1,000 requests</option>
+            <option value="2000">2,000 requests</option>
           </select>
         </div>
 

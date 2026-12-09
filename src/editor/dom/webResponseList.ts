@@ -1,4 +1,5 @@
 import { listWebResponseEL, logInfoEl } from "../constants";
+import { readSettings } from "../utils/settings";
 
 type WebResponseDetails = chrome.webRequest.OnErrorOccurredDetails | chrome.webRequest.OnCompletedDetails;
 
@@ -62,10 +63,31 @@ export default function webResponseList(
 
   const metadataGroup = document.createElement('div');
   metadataGroup.className = 'request-meta-group';
-  if (details.initiator) addMetadata(metadataGroup, details.initiator);
-  if (details.method) addMetadata(metadataGroup, details.method);
-  if (details.ip) addMetadata(metadataGroup, details.ip);
-  addMetadata(metadataGroup, Number.isNaN(time.getTime()) ? 'Unknown time' : time.toLocaleString());
+  const preference = readSettings();
+  if (details.initiator && preference.showInitiator) {
+    const initiator = document.createElement('small');
+    initiator.className = 'metadata-initiator';
+    initiator.textContent = details.initiator;
+    metadataGroup.append(initiator);
+  }
+  if (details.method && preference.showRequestMethod) {
+    const method = document.createElement('small');
+    method.className = 'metadata-method';
+    method.textContent = details.method;
+    metadataGroup.append(method);
+  }
+  if (details.ip && preference.showIp) {
+    const ip = document.createElement('small');
+    ip.className = 'metadata-ip';
+    ip.textContent = details.ip;
+    metadataGroup.append(ip);
+  }
+  if (preference.showTimestamp) {
+    const timestamp = document.createElement('small');
+    timestamp.className = 'metadata-timestamp';
+    timestamp.textContent = Number.isNaN(time.getTime()) ? 'Unknown time' : time.toLocaleString();
+    metadataGroup.append(timestamp);
+  }
 
   const status = document.createElement('span');
   status.className = `status-badge request-error ${error ? statusClass(error) : 'status-success'}`;
@@ -86,6 +108,14 @@ export default function webResponseList(
 
   row.append(heading, metadata);
   parentEL.append(row);
+
+  if (parentEL === listWebResponseEL || parentEL.id === 'list-webResponse-success') {
+    const limit = readSettings().preserveLogLimit;
+    const entries = [...parentEL.querySelectorAll('.request-entry')];
+    while (entries.length > limit) {
+      entries.shift()?.remove();
+    }
+  }
 
   if (parentEL === listWebResponseEL) {
     const count = listWebResponseEL.querySelectorAll('.request-entry').length;

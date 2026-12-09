@@ -115,6 +115,12 @@ header {
   font-size: 12px;
 }
 
+#tag-filter {
+  width: 150px;
+  max-width: 150px;
+  flex: 0 1 150px;
+}
+
 #form-search button,
 #webResponse-action button {
   width: 48px;
@@ -536,6 +542,35 @@ hr {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 12px;
+}
+
+.settings-checks {
+  display: grid;
+  gap: 6px;
+}
+
+.settings-checks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.settings-checks input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--muted);
+}
+
+body[data-compact-mode="true"] .list li.request-entry {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+body[data-compact-mode="true"] .request-meta {
+  margin-top: 5px;
 }
 
 #snackbar {

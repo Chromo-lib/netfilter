@@ -8,10 +8,11 @@ export default function onSearch(e: Event) {
 
   const form = e.currentTarget as HTMLFormElement;
   const url = (form.elements.namedItem('url') as HTMLInputElement).value.trim().toLowerCase();
+  const tag = (form.elements.namedItem('tag') as HTMLSelectElement).value;
   const errname = (form.elements.namedItem('errname') as HTMLSelectElement).value;
   const isErrorTab = document.getElementById('tab-errors')?.getAttribute('aria-selected') === 'true';
   const activeList = document.getElementById(isErrorTab ? 'list-webResponse' : 'list-webResponse-success') as HTMLElement;
-  if (!url && (!isErrorTab || errname === 'ALL')) {
+  if (!url && tag === 'ALL' && (!isErrorTab || errname === 'ALL')) {
     parentEL.replaceChildren();
     parentEL.classList.add('d-none');
     return;
@@ -23,6 +24,7 @@ export default function onSearch(e: Event) {
   parentEL.innerHTML = '';
 
   if (errorFilter) data = data.filter(v => 'error' in v && (v.error || '').toLowerCase().includes(errorFilter));
+  if (tag !== 'ALL') data = data.filter(v => (v.type || '').toLowerCase() === tag.toLowerCase());
 
   const results = data.filter(details => details.url.toLowerCase().includes(url));
   results.forEach(details => webResponseList(details, parentEL));
